@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PhishGuardX | Login</title>
+  <link rel="stylesheet" href="log.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Branding -->
+    <div class="logo">
+      <h1>PhishGuardX</h1>
+      <p class="tagline">Protect yourself</p>
+    </div>
+
+    <!-- Login Form -->
+    <h2>Login</h2>
+    <form id="login-form">
+      <div class="input-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="Enter your email" required />
+      </div>
+
+      <div class="input-group password-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" required />
+        <button type="button" id="toggle-password" class="toggle-password">👁️</button>
+      </div>
+
+      <button type="submit">Login</button>
+
+      <div class="links">
+        <a href="#">Forgot Password?</a>
+        <a href="register.html">Don't have an account? Register</a>
+      </div>
+    </form>
+    <div id="error-message" class="error-message"></div>
+  </div>
+
+  <!-- Firebase Auth -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAxDoJzXPakXcTN_C0JiF2-MfNFXAsITs8",
+      authDomain: "CyberNawaab-74535.firebaseapp.com",
+      projectId: "CyberNawaab-74535",
+      storageBucket: "CyberNawaab-74535.appspot.com",
+      messagingSenderId: "525816561117",
+      appId: "1:525816561117:web:339c43acbe67bb019e4a34"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    const form = document.getElementById("login-form");
+    const errorMessage = document.getElementById("error-message");
+
+    const toggleBtn = document.getElementById("toggle-password");
+    const passwordInput = document.getElementById("password");
+
+    // Toggle password visibility
+    toggleBtn.addEventListener("click", () => {
+      if (passwordInput.type === "password") {
+        passwordInput.type = "text";
+        toggleBtn.textContent = "🙈";
+      } else {
+        passwordInput.type = "password";
+        toggleBtn.textContent = "👁️";
+      }
+    });
+
+    // Auto redirect if already logged in
+    window.addEventListener('DOMContentLoaded', () => {
+      const loggedIn = localStorage.getItem('loggedIn');
+      if (loggedIn) {
+        window.location.href = "after-verify.html";
+      }
+    });
+
+    // Login form submission
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = passwordInput.value.trim();
+
+      if (!email || !password) {
+        errorMessage.innerText = "Please enter email and password.";
+        return;
+      }
+
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+
+        if (!user.emailVerified) {
+          errorMessage.innerText = "Please verify your email before logging in.";
+          await signOut(auth);
+          return;
+        }
+
+        // ✅ Persistent login
+        localStorage.setItem('loggedIn', 'true');
+        localStorage.setItem('userEmail', email);
+
+        window.location.href = "after-verify.html";
+      } catch (error) {
+        const cleanMessage = error.message.replace("Firebase: ", "").replace(/\(auth\/.*\)\.?/, "");
+        errorMessage.innerText = cleanMessage.charAt(0).toUpperCase() + cleanMessage.slice(1);
+      }
+    });
+  </script>
+</body>
+</html>
